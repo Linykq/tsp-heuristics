@@ -1,0 +1,680 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{multicol}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../figures/}}
+\setlist{nosep,leftmargin=1.5em}
+\newcommand{\inst}[1]{\texttt{#1}}
+
+\title{Constructive, Approximation, and Local Search Methods for the\\
+Traveling Salesperson Problem: An Empirical Comparison}
+\author{Ethan Lin\\[2pt]
+{\normalsize CSCI 4511 Final Project Report}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent\emergencystretch=1.5em
+The Traveling Salesperson Problem (TSP) is NP-hard, so practical solvers trade
+tour quality for running time. This report compares seven methods drawn from four
+families---a constructive heuristic (nearest neighbor), an approximation
+algorithm with a worst-case guarantee (Christofides), hill climbing (steepest-descent
+2-opt, with and without random restarts), and stochastic local search (simulated
+annealing, a genetic algorithm, and a memetic algorithm)---on eight Euclidean TSPLIB
+instances with 51 to 1{,}002 cities whose optimal tour lengths are known.
+Measured against the optima, nearest neighbor averages $23.2\%$ above optimal,
+Christofides $11.0\%$, and a single 2-opt descent $4.0\%$; the unguaranteed local
+search beats the $3/2$-approximation algorithm in every run. Under an equal
+wall-clock budget of 10\,ms per city, the memetic algorithm is best ($0.19\%$,
+optimal in every run on instances with up to 280 cities), followed by simulated
+annealing ($0.42\%$), random-restart 2-opt ($1.59\%$), and the pure genetic
+algorithm ($4.23\%$). A budget study over a $256$-fold range of running times and
+a sensitivity study of the annealing schedule show that this ranking is stable,
+that the initial temperature matters only up to a threshold, and that the cooling
+rate acts as a direct exchange rate between time and tour quality.
+\end{abstract}
+
+% ---------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+Given $n$ cities and the distance between every pair of them, the Traveling
+Salesperson Problem (TSP) asks for the shortest closed tour that visits every city
+exactly once. The problem is easy to state and hard to solve: its decision version
+is one of the classic NP-complete problems \cite{karp1972reducibility}, and it
+remains NP-hard even when the cities are points in the plane and distances are
+Euclidean \cite{papadimitriou1977euclidean}. No polynomial-time exact algorithm is
+therefore expected to exist. Yet the problem must be solved routinely. Routing a
+delivery vehicle, sequencing jobs whose setup times depend on the previous job,
+and steering a drill over the holes of a circuit board are all instances of the
+TSP; one benchmark instance used in this report, \inst{pcb442}, records the
+drilling positions of an actual board \cite{reinelt1991tsplib}.
+
+The TSP is interesting from the perspective of artificial intelligence for three
+reasons. First, it is a clean testbed for search. A tour through $n$ cities is one
+of $(n-1)!/2$ distinct states, which exceeds $10^{155}$ for a 100-city instance
+and so rules out any systematic enumeration. The local search methods
+presented by Russell and Norvig \cite{russell2020artificial}---hill climbing,
+simulated annealing, and genetic algorithms---give up completeness and optimality
+in exchange for the ability to operate in such spaces, keeping only one or a few
+complete states in memory and moving between neighboring states. Each of these
+methods resolves the tension between \emph{exploitation} (accepting only improvements)
+and \emph{exploration} (accepting temporary deterioration, or recombining distant
+states) differently, and on the TSP the consequences can be measured precisely.
+
+Second, the TSP exposes a gap between worst-case theory and typical practice.
+Christofides' algorithm \cite{christofides1976worst} returns a tour at most $1.5$
+times the optimal length on every metric instance, and this remained the best
+known guarantee for more than four decades. The 2-opt local search of
+Croes \cite{croes1958method}, in contrast, has no constant-factor guarantee at
+all \cite{chandra1999new}. Whether the guarantee translates into better tours on realistic instances is
+an empirical question.
+
+Third, ground truth is available: the TSPLIB library \cite{reinelt1991tsplib}
+publishes proven optimal tour lengths for its instances, so the quality of a
+heuristic can be reported as an exact percentage above the optimum.
+
+This report implements seven tour-finding methods from four families and compares
+them on eight TSPLIB instances with 51 to 1{,}002 cities. The study is organized
+around three questions.
+\begin{enumerate}
+\item \textbf{Guarantee versus practice.} Does 2-opt hill climbing, which has no
+      worst-case guarantee, consistently beat Christofides' algorithm?
+\item \textbf{Exploration strategy.} Given the same wall-clock budget, which way
+      of escaping local optima works best: restarting, accepting uphill moves
+      (simulated annealing), or recombining a population (a genetic algorithm,
+      with and without embedded local search)?
+\item \textbf{Robustness.} How do the answers change with instance size, time
+      budget, and the initial temperature and cooling rate of simulated annealing?
+\end{enumerate}
+Three hypotheses were fixed before the experiments were run: (H1)~simulated
+annealing gives the best quality per unit of time; (H2)~the memetic algorithm
+gives the best quality overall; and (H3)~the pure genetic algorithm is the
+weakest of the local search methods.
+
+
+% ---------------------------------------------------------------------------
+\section{Background and Related Work}
+\label{sec:background}
+
+\subsection{Complexity and Exact Algorithms}
+
+Although the TSP is NP-hard even in the Euclidean
+plane \cite{karp1972reducibility,papadimitriou1977euclidean}, exact algorithms
+exist. The dynamic program of Held and Karp \cite{held1962dynamic} solves the
+problem in $O(n^2 2^n)$ time, which limits it to a few dozen cities. The approach
+that scales further is the cutting-plane method introduced by Dantzig, Fulkerson,
+and Johnson \cite{dantzig1954solution}, who solved a 49-city instance by adding violated inequalities to a linear
+programming relaxation. Decades of
+refinement of that idea, combined with branch and bound, produced the Concorde
+solver, which has found proven optimal tours for instances with tens of thousands
+of cities \cite{applegate2006traveling}. Such results require substantial computing time and depend on good heuristic
+tours as upper bounds. Exact methods are the source of the optimal values used
+in this report, but heuristics remain the practical tool.
+
+\subsection{Constructive Heuristics and Approximation Algorithms}
+
+A constructive heuristic builds a single tour and stops. The simplest is nearest
+neighbor: start anywhere and repeatedly move to the closest unvisited city.
+Rosenkrantz, Stearns, and Lewis proved that on instances satisfying the triangle
+inequality the nearest-neighbor tour is at most $(\lceil \log_2 n\rceil + 1)/2$
+times the optimal length and that the ratio can in fact grow logarithmically with
+$n$ \cite{rosenkrantz1977analysis}; the heuristic thus has no constant-factor
+guarantee, because the greedy rule eventually must cross the whole instance to
+reach the cities it skipped.
+
+Christofides' algorithm \cite{christofides1976worst} was the first to achieve a
+constant better than $2$. It computes a minimum spanning tree, adds a
+minimum-weight perfect matching on the tree's odd-degree vertices, which can be
+found in polynomial time with Edmonds' blossom algorithm \cite{edmonds1965paths},
+and shortcuts an Eulerian circuit of the resulting multigraph into a tour. Because
+the tree weighs less than an optimal tour and the matching at most half as much,
+the result is at most $3/2$ times optimal. The triangle inequality is essential:
+Sahni and Gonzalez showed that for arbitrary distances no polynomial-time
+algorithm achieves any constant factor unless
+$\mathrm{P}=\mathrm{NP}$ \cite{sahni1976pcomplete}. For metric instances the
+$3/2$ bound stood until Karlin, Klein, and Oveis Gharan improved it by a minute
+constant \cite{karlin2021slightly}. For the Euclidean case considered here,
+Arora gave a polynomial-time approximation scheme that reaches a factor
+$1+\varepsilon$ for any fixed $\varepsilon>0$ \cite{arora1998polynomial}, a
+result of theoretical rather than practical importance.
+All of these guarantees concern the worst instance and are silent on typical
+ones.
+
+\subsection{Local Search with Edge Exchanges}
+
+Local search starts from a complete tour and repeatedly replaces it by a better
+neighbor. Croes introduced the move now called 2-opt: delete two edges and
+reconnect the two resulting paths the other way, which amounts to reversing a
+segment of the tour \cite{croes1958method}. Lin generalized the idea to the
+exchange of three edges and to the notion of a $k$-optimal
+tour \cite{lin1965computer}, and Lin and Kernighan then removed the need to fix
+$k$ in advance with a variable-depth search that chains exchanges as long as a
+gain criterion holds \cite{lin1973effective}. Helsgaun's implementation of that
+algorithm, with deeper basic moves and candidate edges derived from minimum
+spanning trees, finds optimal tours for most TSPLIB instances and is still among
+the strongest heuristics available \cite{helsgaun2000effective}.
+
+Two lines of research complement these algorithms. The first is theoretical.
+Chandra, Karloff, and Tovey showed that a 2-optimal tour can be longer than the
+optimal one by a factor that grows as $\sqrt{n}$ on metric instances and by a
+factor of order $\log n/\log\log n$ even on Euclidean
+ones \cite{chandra1999new}, and Englert, R{\"o}glin, and V{\"o}cking constructed
+Euclidean instances on which 2-opt needs an exponential number of improving steps,
+while proving that on randomly perturbed instances both its running time and its
+approximation ratio are far better \cite{englert2014worst}. The second line is engineering. Bentley
+showed that restricting each city's exchange partners to a short list of nearest
+neighbors, and skipping cities whose neighborhood has not changed since they were
+last examined (``don't-look bits''), reduces the cost of local search from
+quadratic to nearly linear per pass with little loss in
+quality \cite{bentley1992fast}.
+
+The most comprehensive empirical account is the case study of Johnson and
+McGeoch \cite{johnson1997traveling}. On random uniform instances they report
+tours roughly 25\% above the Held--Karp lower bound for nearest neighbor, 10\% for
+Christofides, 5\% for 2-opt, 3\% for 3-opt, and 2\% for Lin--Kernighan, so the
+practical ranking of 2-opt and Christofides is the reverse of the ranking by
+guarantee. Their study uses neighbor-list implementations on instances with thousands to
+millions of cities; the present report revisits the comparison on smaller
+TSPLIB instances, where exact optima are known.
+
+\subsection{Metaheuristics: Annealing and Evolution}
+
+A local search stops at the first tour with no better neighbor.
+\emph{Metaheuristics} are strategies for continuing beyond that point.
+Simulated annealing, introduced by Kirkpatrick, Gelatt, and
+Vecchi \cite{kirkpatrick1983optimization} and independently by
+{\v{C}}ern{\'y} \cite{cerny1985thermodynamical}, both of whom used the TSP as a
+demonstration, accepts a move that lengthens the tour by $\Delta$ with
+probability $e^{-\Delta/T}$ and lowers the temperature $T$ gradually, so that the
+search moves freely at first and behaves like hill climbing at the end. Its
+performance depends on the cooling schedule. The extensive experiments of Johnson,
+Aragon, McGeoch, and Schevon established practical guidance---geometric cooling,
+chain lengths proportional to the neighborhood size, and the observation that
+time spent at very high temperatures is largely
+wasted \cite{johnson1989optimization}---and Johnson and McGeoch later found that
+on the TSP annealing over 2-opt moves needs neighbor-list pruning and long runs to
+be competitive, but then surpasses 3-opt \cite{johnson1997traveling}.
+
+Genetic algorithms \cite{holland1975adaptation} maintain a population of
+solutions and create new ones by recombining two parents. Applying them to the
+TSP is not straightforward, because splicing two permutations with ordinary
+crossover does not yield a permutation. Permutation-preserving operators were
+designed for the purpose, among them the partially mapped crossover of Goldberg
+and Lingle \cite{goldberg1985alleles} and the order crossover of
+Davis \cite{davis1985applying}; the review by Larra{\~n}aga et al.\ catalogs
+more than a dozen such operators and compares them
+experimentally \cite{larranaga1999genetic}. A recurring conclusion of this
+literature is that operators which preserve the \emph{positions} or the
+\emph{relative order} of cities are a poor match for a problem whose cost
+depends only on which cities are \emph{adjacent}, and that genetic algorithms
+without problem-specific help are not competitive on the
+TSP \cite{johnson1997traveling,larranaga1999genetic}.
+
+The remedy is to combine the two paradigms. Moscato coined the term
+\emph{memetic algorithm} for an evolutionary algorithm whose individuals are
+improved by local search before they compete \cite{moscato1989evolution}, and
+Ulder et al.\ showed that such ``genetic local search'' with 2-opt or
+Lin--Kernighan as the embedded optimizer clearly outperforms repeated local
+search from random starts \cite{ulder1991genetic}. The best current evolutionary
+method, the edge assembly crossover algorithm of Nagata and Kobayashi, has
+improved best-known tours for instances with up to 200{,}000
+cities \cite{nagata2013powerful}. A related single-solution strategy, the
+large-step Markov chain of Martin, Otto, and Felten, alternates a random
+four-edge ``kick'' with local search and accepts the result only if it is
+better \cite{martin1991large}.
+
+\subsection{Position of This Work}
+
+The literature thus establishes a broad ranking---tour construction, then simple
+local search, then metaheuristics built on local search---mostly on large random
+instances and with highly engineered codes. The present study reproduces that
+comparison under controlled conditions: a common representation, proven optima
+as the yardstick, and an identical time budget for every anytime method.
+
+% ---------------------------------------------------------------------------
+\section{Problem Statement and Representation}
+\label{sec:problem}
+
+An instance consists of $n$ cities with coordinates $p_1,\dots,p_n\in\mathbb{R}^2$.
+Following the TSPLIB \texttt{EUC\_2D} convention \cite{reinelt1991tsplib}, the
+distance between cities $i$ and $j$ is the Euclidean distance rounded to the
+nearest integer, $d_{ij}=\lfloor \lVert p_i-p_j\rVert_2+0.5\rfloor$. A tour is a
+permutation $\pi$ of the cities, and the objective is to minimize its length
+\begin{equation}
+L(\pi)=\sum_{k=1}^{n} d_{\pi(k)\,\pi(k+1)},\qquad \pi(n+1)=\pi(1).
+\label{eq:length}
+\end{equation}
+In the vocabulary of local search \cite{russell2020artificial}, a state is a
+complete tour, the objective function is $L$, and the successors of a state are
+the tours reachable by one 2-opt move. The quality of a tour is reported as its
+\emph{gap}, the percentage by which it exceeds the proven optimal length $L^*$:
+$\mathrm{gap}(\pi)=100\,(L(\pi)-L^*)/L^*$.
+
+All methods share one representation. The distances are precomputed into an
+$n\times n$ integer matrix, so evaluating a distance is a single array lookup. A
+tour is stored as an integer array holding the permutation, together with its
+inverse (the position of every city), which allows the successor and predecessor
+of any city to be found in constant time. In addition, each city stores the
+list of its $K=10$ nearest neighbors in increasing order of distance; these
+lists restrict the candidate moves of simulated annealing and of the local
+search inside the memetic algorithm, following
+Bentley \cite{bentley1992fast}. Because all distances are integers, tour lengths and move gains are computed
+exactly.
+
+% ---------------------------------------------------------------------------
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Nearest Neighbor and Christofides}
+
+\textbf{Nearest neighbor (NN)} starts from a given city and repeatedly appends the
+closest city not yet visited, in $O(n^2)$ time. The start city is the only source
+of randomness. NN serves both as a baseline and as the common starting point of
+every local search method below.
+
+\textbf{Christofides' algorithm} is taken from the NetworkX
+library \cite{hagberg2008exploring} and run on the complete graph defined by the
+distance matrix. It is the only method not implemented from scratch. The algorithm is
+deterministic, so it is run once per instance.
+
+\subsection{Hill Climbing with 2-opt}
+
+A 2-opt move removes the tour edges $(a,b)$ and $(c,d)$, where $b$ follows $a$
+and $d$ follows $c$, and adds $(a,c)$ and $(b,d)$, reversing the path from $b$
+to $c$. Its effect on the tour length is
+\begin{equation}
+\Delta = d_{ac}+d_{bd}-d_{ab}-d_{cd},
+\label{eq:delta}
+\end{equation}
+which is evaluated in constant time. \textbf{Steepest-descent 2-opt} evaluates
+all $n(n-3)/2$ moves, applies the one with the most negative $\Delta$, and
+repeats until no move has $\Delta<0$; the result is a 2-optimal tour, a local
+minimum of the search space. One iteration costs $O(n^2)$.
+
+\textbf{Random-restart 2-opt (RR 2-opt)} is the anytime version: it repeats the
+descent from different starting tours until the time budget expires and returns
+the best local minimum found. Restarts use NN tours from distinct random start
+cities; if all $n$ start cities have been used, further restarts use uniformly
+random tours.
+
+\subsection{Simulated Annealing}
+
+Simulated annealing (SA) uses the same 2-opt move but samples it at random and
+accepts it according to the Metropolis rule: a move with $\Delta\le 0$ is always
+accepted, and a move with $\Delta>0$ is accepted with probability
+$e^{-\Delta/T}$. The search starts from an NN tour and returns the best tour
+encountered. A move is
+proposed by drawing a city $a$ uniformly, a city $c$ uniformly from the $K$
+nearest neighbors of $a$, and a direction; the move connects $a$ to $c$ and their
+successors (or predecessors) to each other, as in Equation~\eqref{eq:delta}.
+Restricting $c$ to the neighbor list concentrates the proposals on moves that
+create at least one short edge. An accepted move reverses whichever of the two complementary tour segments is
+shorter.
+
+The temperature follows a geometric schedule. In its classical form the
+temperature is multiplied by a cooling rate $\alpha<1$ after every chain of
+proposals, $T_{k+1}=\alpha T_k$. For the budgeted comparison the same schedule is
+expressed as a function of elapsed time, $T(t)=T_0\,(T_f/T_0)^{t/B}$, which is
+the geometric schedule whose rate is chosen such that the final temperature is
+reached exactly when the budget $B$ expires; the temperature is updated after
+every chain of $100n$ proposals. Temperatures are specified relative
+to the scale of the instance: $T_0=\tau_0\bar\ell$ and $T_f=\tau_f\bar\ell$,
+where $\bar\ell$ is the mean edge length of the starting tour. With the values
+used here, $\tau_0=0.5$ and $\tau_f=0.01$, a move that lengthens the tour by one
+average edge is accepted with probability $e^{-2}\approx 0.14$ at the start and
+practically never at the end. The classical form with an explicit $\alpha$ is
+used in the sensitivity study of Section~\ref{sec:sensitivity}.
+
+\subsection{Genetic and Memetic Algorithms}
+
+The \textbf{genetic algorithm (GA)} evolves a population of $P=100$ tours,
+encoded directly as permutations. Each generation copies the two best tours
+unchanged (elitism) and fills the remaining places with offspring. Parents are
+chosen by tournament selection of size three. With probability $0.9$ two parents
+are recombined by order crossover \cite{davis1985applying}, which copies a
+random slice of the first parent and fills the remaining positions with the
+missing cities in the order in which they appear in the second parent; otherwise
+the first parent is copied. With probability $0.3$ the offspring then undergoes
+inversion mutation, the reversal of a random slice, which is exactly a random
+2-opt move. The initial population consists of NN tours from distinct start
+cities, topped up with random tours on the two instances that have fewer than
+100 cities.
+
+The \textbf{memetic algorithm (MA)} uses the same crossover and mutation but
+applies local search to every individual, so that the population consists of
+2-optimal tours only. Because a full steepest descent per offspring would be too
+slow, the embedded local search is a first-improvement 2-opt restricted to the
+neighbor lists and accelerated by don't-look
+bits \cite{bentley1992fast}. The algorithm is steady-state with a population of
+$P=30$: two parents are selected by binary tournament, the optimized offspring
+replaces the worst individual if it is shorter, and an offspring whose length
+already occurs in the population is discarded to preserve diversity.
+
+\subsection{Implementation}
+
+All algorithms are written in Python~3.12 with
+NumPy \cite{harris2020array}. Interpreted Python would have made the comparison a test of interpreter
+overhead rather than of algorithms, so the inner loops---tour construction, both
+2-opt variants, the annealing chain, and the genetic operators---are compiled to
+machine code with the Numba just-in-time compiler \cite{lam2015numba}. The compiled annealing kernel evaluates about $2\times 10^7$ proposals per
+second. Every returned tour is checked to be a permutation and its length is
+recomputed from scratch with Equation~\eqref{eq:length}, the output of the
+2-opt descent was verified against an independent brute-force scan to be free of
+improving moves, and compilation is triggered before any timed run starts.
+
+% ---------------------------------------------------------------------------
+\section{Experimental Design and Results}
+\label{sec:experiments}
+
+\subsection{Design}
+
+\textbf{Instances and protocol.} The eight instances are listed in
+Table~\ref{tab:main}. They cover a factor of twenty in size and several kinds of
+structure: \inst{berlin52} holds locations in Berlin, \inst{a280} and
+\inst{pcb442} are drilling problems, and \inst{rat783} is a perturbed
+grid \cite{reinelt1991tsplib}. Every randomized method is run with ten seeds on
+every instance; the seed determines the start city of the initial NN tour and all
+later random choices. The two measures are
+the gap above the optimum, reported as mean and sample standard deviation over
+the ten runs, and the running time. The four anytime methods---RR 2-opt, SA, GA,
+and MA---receive the same wall-clock budget of $B=10$\,ms per city, from
+$0.51$\,s on \inst{eil51} to $10.0$\,s on \inst{pr1002}.
+
+\textbf{Experiments.} Four experiments comprise 2{,}236 runs.
+(1)~The \emph{main comparison} runs all seven methods on all instances, plus
+2-opt started from uniformly random tours to separate the contribution of the
+starting tour from that of the descent. (2)~The \emph{budget study} reruns the
+anytime methods on \inst{kroA100}, \inst{pcb442}, and \inst{pr1002} with budgets
+from $B/64$ to $4B$. Because the annealing schedule is stretched to fit its
+budget, this is the appropriate way to measure quality as a function of time for
+SA. (3)~The \emph{sensitivity study} runs classical SA with $10n$ proposals per
+temperature for six initial temperatures $\tau_0\in\{0.03,\dots,10\}$ and seven
+cooling rates $\alpha\in\{0.8,\dots,0.999\}$ on \inst{kroA100} and
+\inst{pcb442}, stopping at $\tau_f=0.01$, so that running time is an outcome.
+(4)~A preliminary \emph{tuning study} evaluated 38 configurations on \inst{a280}
+and \inst{pcb442} with three seeds disjoint from the evaluation seeds.
+
+\textbf{Tuning outcome.} For SA, $\tau_0=0.5$ and $\tau_f=0.01$ gave the lowest
+mean gap of twelve temperature combinations ($0.17\%$), and proposing uniformly
+random city pairs instead of neighbor-list pairs raised the gap from $0.20\%$ to
+$1.59\%$. For the GA, random initial tours instead of NN tours raised the gap
+from $5.2\%$ to $14.0\%$; the selected setting was within $0.3$ percentage points
+of the best of nine combinations of population size and mutation rate. The MA
+was insensitive to its parameters: eleven settings all produced mean gaps
+between $0.15\%$ and $0.19\%$.
+
+\textbf{Environment.} All runs were executed on an Apple M2 laptop with Python
+3.12, NumPy 2.5, Numba 0.68, and NetworkX 3.7, four at a time, one per
+performance core.
+
+\subsection{Solution Quality}
+
+\begin{table}[!tb]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/main}
+\caption{Mean gap above the optimal tour length in percent over ten runs (sample
+standard deviation in parentheses; Christofides is deterministic). Bold: best
+mean of the row. Asterisk: the difference between SA and MA is significant in a
+two-sided Mann--Whitney $U$ test \cite{mann1947test} at the $0.05$ level.}
+\label{tab:main}
+\end{table}
+
+Table~\ref{tab:main} gives the main result. The methods fall into clearly
+separated tiers. Nearest neighbor produces tours $15.8$--$29.0\%$ above optimal
+($23.2\%$ on average). Christofides'
+algorithm halves that, to $8.0$--$14.3\%$ ($11.0\%$ on average), and a single
+steepest 2-opt descent from an NN tour reaches $2.5$--$6.0\%$ ($4.0\%$ on
+average). Among the anytime methods, the memetic algorithm has the lowest mean gap
+on every instance ($0.19\%$ on average) and finds the optimal tour in all ten runs
+on the five instances with up to 280 cities. Simulated annealing follows at
+$0.42\%$, random-restart 2-opt at $1.59\%$, and the genetic algorithm at $4.23\%$.
+The difference between SA and MA is significant on six of the eight instances;
+the exceptions are \inst{berlin52}, which both always solve to optimality, and
+\inst{pcb442}. No run of any method returned a tour shorter than the published
+optimum, and 85 of the 320 anytime runs matched it exactly, which confirms that
+the parser and the distance computation agree with TSPLIB.
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=\textwidth]{tours}
+\caption{Tours found on \inst{ch150} (seed 0), with length and gap above the
+optimum of $6{,}528$. The NN tour contains a few very long edges that return to
+cities skipped earlier; the Christofides tour contains many short crossings left
+by the shortcutting step. 2-opt removes both kinds of defect.}
+\label{fig:tours}
+\end{figure}
+
+Figure~\ref{fig:tours} shows what the numbers mean geometrically. The
+standard deviation of zero for RR 2-opt on three instances is not an error:
+there the budget suffices to try (nearly) all $n$ NN starting tours, and the
+later random starts never improve on the best of them, so every seed returns the
+same tour.
+
+Reading Table~\ref{tab:main} from top to bottom shows how the methods scale. The
+gaps of NN and Christofides fluctuate from instance to instance without a trend.
+The gaps of all anytime methods grow with $n$ even though the budget grows
+proportionally, but at very different rates: from the smallest to the largest
+instance the GA degrades from $1.3\%$ to $8.9\%$ and RR 2-opt from $0.4\%$ to
+$3.2\%$, while SA and MA remain below $1\%$. On the three largest instances the
+GA, after seconds of computation, is worse than a single 2-opt descent that takes
+between $11$ and $173$\,ms.
+
+\subsection{Computational Cost}
+
+\begin{table}[!tb]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\input{tables/cost}
+\caption{Mean running time of the non-anytime methods, mean number of improving
+moves of one steepest 2-opt descent from an NN tour and from a random tour, and
+the search effort of the anytime methods within the budget (M: millions of
+proposals, k: thousands of offspring).}
+\label{tab:cost}
+\end{table}
+
+Table~\ref{tab:cost} reports cost. NN takes well under a millisecond on every
+instance, and one 2-opt descent from an NN tour needs fewer than $n/4$ moves and
+$0.17$\,s on the largest instance. Started from a random tour, the descent needs
+roughly seven times as many moves ($1{,}284$ against $177$ on \inst{pr1002}) and
+ends at a much worse local minimum: $9.3\%$ above optimal on average over the
+eight instances, compared with $4.0\%$ from NN starts. Christofides' algorithm
+takes $12.6$\,s on \inst{pr1002}, which reflects the pure-Python matching routine
+of NetworkX and is not comparable to the compiled kernels. Within
+the common budget the methods perform very different amounts of work: on
+\inst{pr1002}, 63 complete descents for RR 2-opt, 219 million proposals for SA,
+$3.4$ million offspring for the GA, and $550{,}000$ locally optimized offspring
+for the MA.
+
+\subsection{Quality as a Function of Time}
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=\textwidth]{budget}
+\caption{Mean gap of the anytime methods (error bars: standard deviation over ten
+runs) for budgets from $B/64$ to $4B$. The vertical axis is logarithmic above
+$0.1\%$ and linear below, so that zero can be shown.}
+\label{fig:budget}
+\end{figure}
+
+Figure~\ref{fig:budget} shows how the ranking depends on the budget. On
+\inst{pr1002} the order MA, SA, RR 2-opt, GA holds at every budget across a
+range of $256\times$: with only $0.16$\,s the gaps are $1.5\%$, $2.2\%$, $5.2\%$,
+and $21.1\%$, and with $40$\,s they are $0.41\%$, $0.78\%$, $3.0\%$, and $7.0\%$.
+MA and SA keep improving with every quadrupling of the budget, whereas RR 2-opt
+flattens early. On \inst{kroA100} the MA finds
+the optimum in every run even with $16$\,ms, and for short budgets SA is
+\emph{worse} than simple restarts ($1.4\%$ against $0.38\%$ at $B/64$). On
+\inst{pcb442} the MA stalls at $0.32\%$ from $B/4$ onward, with almost no
+variance, while SA keeps improving and draws level at $4B$ ($0.29\%$).
+
+The best-so-far traces of the main runs (not shown) explain the last
+observation. The MA and RR 2-opt improve from the first milliseconds, whereas SA
+starts slowly, because at high temperatures its tours are no better than the NN
+tour it started from: on \inst{pr1002} its best tour is still $19\%$ above
+optimal after a tenth of the budget, and it overtakes RR 2-opt only after about
+$3$\,s of the $10$\,s.
+
+\subsection{Sensitivity of Simulated Annealing}
+\label{sec:sensitivity}
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=\textwidth]{sensitivity}
+\caption{Classical simulated annealing with $10n$ proposals per temperature.
+Left and center: mean gap over ten runs for each initial temperature $\tau_0$
+and cooling rate $\alpha$. Right: the same runs on \inst{pcb442} plotted against
+their running time, one line per $\tau_0$.}
+\label{fig:sensitivity}
+\end{figure}
+
+Figure~\ref{fig:sensitivity} summarizes the 840 runs of the sensitivity study.
+First, the initial temperature has a threshold. With $\tau_0\le 0.1$ the search
+can barely accept an uphill move and behaves like hill climbing: the gap stays
+between $2.0\%$ and $5.9\%$ whatever the cooling rate. From $\tau_0=0.3$ upward
+the result is nearly independent of $\tau_0$. Second, above that threshold the
+cooling rate determines the quality: moving from $\alpha=0.8$ to $\alpha=0.999$
+lowers the gap from $2.5$--$3.8\%$ to $0.2$--$0.4\%$ on \inst{kroA100} and from
+$4.8$--$6.1\%$ to $0.8$--$1.0\%$ on \inst{pcb442}, while multiplying the number
+of temperature steps, and hence the running time, by more than $200$. The right
+panel shows the consequence: all schedules with $\tau_0\ge 0.3$ lie on a common
+quality-versus-time curve, and raising $\tau_0$ only moves a run to the right.
+At $\alpha=0.999$ on \inst{pcb442}, starting at $\tau_0=10$ instead of $0.3$
+triples the running time (from $0.69$\,s to $2.11$\,s) without improving the
+result ($0.89\%$ against $0.96\%$).
+
+% ---------------------------------------------------------------------------
+\section{Analysis}
+\label{sec:analysis}
+
+\textbf{Guarantee versus practice.} The answer to the first question is
+unambiguous. The worst of the 80 single 2-opt runs ($7.5\%$, on \inst{a280}) is
+better than the best Christofides tour ($8.0\%$, on \inst{pcb442}), so on these
+instances an algorithm with no constant-factor guarantee dominates the
+algorithm with the best classical one. Christofides stays within $15\%$ where its analysis allows $50\%$. The tiers
+found here---roughly $23\%$, $11\%$, and $4\%$---agree with the $25\%$, $10\%$,
+and $5\%$ that Johnson and McGeoch report for large random
+instances \cite{johnson1997traveling}, although their percentages are measured
+against a lower bound rather than the optimum. Figure~\ref{fig:tours} suggests
+the reason. The guarantee of Christofides' algorithm bounds the weight of the
+tree and the matching, but the final shortcutting step is arbitrary and leaves
+crossing edges, each of which a single 2-opt move would remove. Local search
+has no global argument behind it, yet it directly eliminates the local defects
+that dominate the excess length of constructed tours. It is not self-sufficient
+either: from random tours it ends more than twice as far from the optimum. The
+best simple pipeline is a greedy construction that fixes the global layout,
+followed by local search that repairs the details.
+
+\textbf{Exploration strategies.} For the second question the ranking is MA, SA,
+RR 2-opt, GA, for different reasons. Random
+restarts discard everything learned in a descent. Because the local minima of a
+large instance are concentrated in a narrow band of lengths---the standard
+deviation of a single 2-opt run is below one percentage point on all instances
+with $n\ge 280$---the best of many samples is only slightly better than a
+typical one: on \inst{pr1002}, 63 restarts improve the gap from $5.0\%$ to
+$3.2\%$, and four times as many reach only $3.0\%$. Simulated annealing instead
+invests its entire budget in one trajectory and reaches regions that no single
+descent reaches, but it pays with a long initial phase in which its tours are
+worse than those of a single descent, which is why it loses to restarts on a
+small instance with a short budget.
+
+The pure genetic algorithm is the weakest local search method. Order crossover
+preserves the relative order of cities, but tour length depends on adjacency, so
+a child typically contains many edges that occur in neither parent, and most of
+them are long; from random initial tours the GA accordingly stays $14\%$ above
+optimal. The progress it does make from NN tours is consistent with inversion
+mutation, a random 2-opt move, acting under selection pressure---an expensive
+form of stochastic hill climbing in which evaluating each candidate costs $O(n)$
+rather than $O(1)$. The memetic algorithm turns the same crossover into an
+asset. When both parents are local minima, the edges they share are probably
+good and are largely inherited, and the local search only has to repair the
+places where the parents disagree. Crossover then acts as a large, structured
+perturbation rather than as a constructor of tours.
+
+The MA's one weakness appears on \inst{pcb442}, where it converges to $0.32\%$
+at every budget from $B/4$ to $4B$. The population evidently collapses onto one
+family of closely related local minima, after which crossover between
+near-identical parents produces nothing new; rejecting offspring of duplicate
+length does not preserve enough diversity. SA has no such failure mode, because
+a longer budget simply means slower cooling.
+
+\textbf{Hypotheses.} H2 (the MA achieves the best quality overall) and H3 (the
+pure GA is weakest) are supported. H1 (SA gives the best quality per unit of
+time) is \emph{not} supported: the MA was at least as good as SA at every budget
+on all three instances of the budget study, with the single exception of
+\inst{pcb442} at $4B$, where SA was nominally ahead by a margin that is not
+significant ($p=0.47$), and its advantage was largest at the shortest budgets.
+The premise behind H1, that a population-based method needs a long time to pay
+off, is false once each individual is cheap to optimize: with neighbor lists and
+don't-look bits the MA processes $55{,}000$ locally optimal offspring per second
+on \inst{pr1002}.
+
+\textbf{Robustness.} The ranking is stable across instance size and budget, with
+the two exceptions noted above. For SA, the initial temperature only needs to
+exceed a threshold of roughly a third of the mean edge length; anything higher
+wastes time, which reproduces the observation of Johnson et al.\ that time spent
+at high temperatures is largely unproductive \cite{johnson1989optimization}. The
+cooling rate is not a parameter to be tuned but an exchange rate between time and
+quality, which is why deriving it from the available time is the natural
+formulation.
+
+\textbf{Limitations.} Wall-clock budgets make the absolute numbers specific
+to one machine and one implementation. The instances are Euclidean with at
+most 1{,}002 cities, so nothing is claimed about non-geometric or much larger
+instances. The parameters were tuned on two of the eight test instances,
+although with different seeds, and the significance tests rest on ten runs per
+cell without correction for multiple comparisons.
+
+% ---------------------------------------------------------------------------
+\section{Conclusions and Future Work}
+\label{sec:conclusion}
+
+This report compared a constructive heuristic, an approximation algorithm, hill
+climbing, and three stochastic local search methods for the TSP on eight TSPLIB
+instances with known optima. Three conclusions follow from 2{,}236 runs. First,
+worst-case guarantees were a poor predictor of practical quality: 2-opt hill
+climbing from a nearest-neighbor tour, which has no constant-factor guarantee,
+averaged $4.0\%$ above optimal and beat Christofides' $3/2$-approximation
+algorithm ($11.0\%$) in every single run. Second, how a method escapes local
+minima matters more than how long it runs. Restarting hill climbing averaged
+$1.6\%$ and the pure genetic algorithm $4.2\%$, whereas simulated annealing
+reached $0.42\%$ and the memetic algorithm $0.19\%$, solving all instances with
+up to 280 cities to optimality in every run. Third, two of the three hypotheses
+held, and one did not: simulated annealing was not the best choice under short
+budgets, because its schedule spends a fixed fraction of any budget at
+temperatures too high to yield good tours.
+
+Several extensions would make further progress. The most valuable is a stronger
+embedded local search: Or-opt and 3-opt moves, and ultimately the
+Lin--Kernighan algorithm \cite{lin1973effective}, should lower the gaps of both
+hill climbing and the memetic algorithm on the larger instances. Second, the
+stagnation of the memetic algorithm on \inst{pcb442} calls for explicit diversity
+management, such as replacement based on shared edges rather than tour length,
+or an edge-based operator such as edge assembly
+crossover \cite{nagata2013powerful}. Third, iterated local search with
+double-bridge kicks \cite{martin1991large} would be an informative
+baseline. Finally, instances with $10^4$ to $10^5$ cities, with neighbor lists
+built from a spatial index instead of a full distance matrix, would test whether
+the ranking observed here persists at the scales studied in the literature.
+
+{\footnotesize
+\setlength{\bibsep}{0.5pt plus 1pt}
+\begin{multicols}{2}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{multicols}
+}
+
+\end{document}

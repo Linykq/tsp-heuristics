@@ -1,0 +1,16 @@
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Running time} & \multicolumn{2}{c}{2-opt moves} & \multicolumn{4}{c}{Search effort within the budget} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-10}
+Instance & NN & Christof. & 2-opt & NN start & random & Budget & RR restarts & SA moves & MA offspring \\
+\midrule
+\texttt{eil51} & 5\,$\mu$s & 5.7\,ms & 26\,$\mu$s & 9 & 43 & 0.51\,s & 4{,}826 & 11\,M & 285\,k \\
+\texttt{berlin52} & 4\,$\mu$s & 5.9\,ms & 28\,$\mu$s & 10 & 46 & 0.52\,s & 4{,}318 & 11\,M & 319\,k \\
+\texttt{kroA100} & 10\,$\mu$s & 27.9\,ms & 245\,$\mu$s & 24 & 107 & 1.00\,s & 1{,}063 & 21\,M & 352\,k \\
+\texttt{ch150} & 21\,$\mu$s & 45.9\,ms & 460\,$\mu$s & 20 & 159 & 1.50\,s & 569 & 28\,M & 405\,k \\
+\texttt{a280} & 44\,$\mu$s & 241.4\,ms & 2.6\,ms & 32 & 306 & 2.80\,s & 370 & 52\,M & 524\,k \\
+\texttt{pcb442} & 103\,$\mu$s & 1.1\,s & 10.6\,ms & 56 & 508 & 4.42\,s & 432 & 93\,M & 541\,k \\
+\texttt{rat783} & 342\,$\mu$s & 5.7\,s & 66.8\,ms & 113 & 942 & 7.83\,s & 121 & 156\,M & 430\,k \\
+\texttt{pr1002} & 519\,$\mu$s & 12.6\,s & 172.7\,ms & 177 & 1{,}284 & 10.02\,s & 63 & 219\,M & 550\,k \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,297 @@
+main eil51     nn            gap mean  20.70 sd  4.99 min  13.85 max  28.87 n=10
+main eil51     christofides  gap mean   8.45 sd  0.00 min   8.45 max   8.45 n=1
+main eil51     2opt          gap mean   2.54 sd  1.19 min   0.70 max   4.69 n=10
+main eil51     rr2opt        gap mean   0.38 sd  0.23 min   0.23 max   0.70 n=10
+main eil51     ga            gap mean   1.29 sd  0.77 min   0.23 max   1.88 n=10
+main eil51     sa            gap mean   0.12 sd  0.12 min   0.00 max   0.23 n=10
+main eil51     ma            gap mean   0.00 sd  0.00 min   0.00 max   0.00 n=10
+main eil51     SA-vs-MA Mann-Whitney p = 0.01365
+main berlin52  nn            gap mean  20.83 sd  7.87 min   8.80 max  33.82 n=10
+main berlin52  christofides  gap mean  13.50 sd  0.00 min  13.50 max  13.50 n=1
+main berlin52  2opt          gap mean   3.87 sd  1.79 min   1.52 max   7.07 n=10
+main berlin52  rr2opt        gap mean   0.00 sd  0.00 min   0.00 max   0.00 n=10
+main berlin52  ga            gap mean   1.69 sd  1.65 min   0.00 max   3.39 n=10
+main berlin52  sa            gap mean   0.00 sd  0.00 min   0.00 max   0.00 n=10
+main berlin52  ma            gap mean   0.00 sd  0.00 min   0.00 max   0.00 n=10
+main berlin52  SA-vs-MA Mann-Whitney p = 1
+main kroA100   nn            gap mean  27.07 sd  4.44 min  21.04 max  34.23 n=10
+main kroA100   christofides  gap mean   9.45 sd  0.00 min   9.45 max   9.45 n=1
+main kroA100   2opt          gap mean   2.82 sd  1.71 min   0.52 max   6.32 n=10
+main kroA100   rr2opt        gap mean   0.28 sd  0.13 min   0.05 max   0.37 n=10
+main kroA100   ga            gap mean   1.73 sd  1.18 min   0.05 max   3.29 n=10
+main kroA100   sa            gap mean   0.24 sd  0.23 min   0.00 max   0.62 n=10
+main kroA100   ma            gap mean   0.00 sd  0.00 min   0.00 max   0.00 n=10
+main kroA100   SA-vs-MA Mann-Whitney p = 0.0007468
+main ch150     nn            gap mean  15.79 sd  4.72 min   8.96 max  22.67 n=10
+main ch150     christofides  gap mean  10.02 sd  0.00 min  10.02 max  10.02 n=1
+main ch150     2opt          gap mean   2.54 sd  1.49 min   1.16 max   5.35 n=10
+main ch150     rr2opt        gap mean   0.64 sd  0.00 min   0.64 max   0.64 n=10
+main ch150     ga            gap mean   2.16 sd  0.64 min   1.15 max   3.16 n=10
+main ch150     sa            gap mean   0.41 sd  0.14 min   0.08 max   0.58 n=10
+main ch150     ma            gap mean   0.00 sd  0.00 min   0.00 max   0.00 n=10
+main ch150     SA-vs-MA Mann-Whitney p = 6.34e-05
+main a280      nn            gap mean  22.51 sd  2.55 min  19.35 max  26.75 n=10
+main a280      christofides  gap mean  13.38 sd  0.00 min  13.38 max  13.38 n=1
+main a280      2opt          gap mean   5.97 sd  0.90 min   4.92 max   7.48 n=10
+main a280      rr2opt        gap mean   2.29 sd  0.00 min   2.29 max   2.29 n=10
+main a280      ga            gap mean   4.87 sd  0.73 min   3.80 max   5.78 n=10
+main a280      sa            gap mean   0.30 sd  0.43 min   0.00 max   1.28 n=10
+main a280      ma            gap mean   0.00 sd  0.00 min   0.00 max   0.00 n=10
+main a280      SA-vs-MA Mann-Whitney p = 0.005972
+main pcb442    nn            gap mean  23.21 sd  2.69 min  19.99 max  27.27 n=10
+main pcb442    christofides  gap mean   8.04 sd  0.00 min   8.04 max   8.04 n=1
+main pcb442    2opt          gap mean   4.03 sd  0.84 min   2.81 max   5.51 n=10
+main pcb442    rr2opt        gap mean   1.93 sd  0.00 min   1.93 max   1.93 n=10
+main pcb442    ga            gap mean   5.59 sd  1.07 min   3.95 max   7.08 n=10
+main pcb442    sa            gap mean   0.42 sd  0.21 min   0.11 max   0.82 n=10
+main pcb442    ma            gap mean   0.32 sd  0.05 min   0.27 max   0.45 n=10
+main pcb442    SA-vs-MA Mann-Whitney p = 0.2388
+main rat783    nn            gap mean  26.71 sd  3.21 min  21.99 max  32.77 n=10
+main rat783    christofides  gap mean  14.29 sd  0.00 min  14.29 max  14.29 n=1
+main rat783    2opt          gap mean   5.48 sd  0.36 min   4.94 max   5.93 n=10
+main rat783    rr2opt        gap mean   3.99 sd  0.20 min   3.74 max   4.29 n=10
+main rat783    ga            gap mean   7.65 sd  0.60 min   7.07 max   9.18 n=10
+main rat783    sa            gap mean   0.94 sd  0.29 min   0.45 max   1.26 n=10
+main rat783    ma            gap mean   0.57 sd  0.15 min   0.36 max   0.89 n=10
+main rat783    SA-vs-MA Mann-Whitney p = 0.005125
+main pr1002    nn            gap mean  28.95 sd  2.47 min  23.92 max  31.83 n=10
+main pr1002    christofides  gap mean  10.56 sd  0.00 min  10.56 max  10.56 n=1
+main pr1002    2opt          gap mean   5.02 sd  0.98 min   2.85 max   6.13 n=10
+main pr1002    rr2opt        gap mean   3.24 sd  0.34 min   2.85 max   3.57 n=10
+main pr1002    ga            gap mean   8.90 sd  1.03 min   7.06 max  10.40 n=10
+main pr1002    sa            gap mean   0.91 sd  0.20 min   0.65 max   1.25 n=10
+main pr1002    ma            gap mean   0.59 sd  0.30 min   0.19 max   1.07 n=10
+main pr1002    SA-vs-MA Mann-Whitney p = 0.01726
+main MEAN over instances nn            23.22
+main MEAN over instances christofides  10.96
+main MEAN over instances 2opt          4.03
+main MEAN over instances rr2opt        1.59
+main MEAN over instances ga            4.23
+main MEAN over instances sa            0.42
+main MEAN over instances ma            0.19
+cost eil51     t_nn 0.000005 t_chr 0.006 t_2opt 0.00003 moves_nn 8.6 moves_rand 42.9 budget 0.51 restarts 4826 sa_moves 1.06e+07 ga_gens 19200 ma_offspring 285141 2opt_random gap 6.88 sd 2.41 t 0.0001
+cost berlin52  t_nn 0.000004 t_chr 0.006 t_2opt 0.00003 moves_nn 9.6 moves_rand 46.5 budget 0.52 restarts 4318 sa_moves 1.07e+07 ga_gens 19532 ma_offspring 319181 2opt_random gap 8.27 sd 3.14 t 0.0001
+cost kroA100   t_nn 0.000010 t_chr 0.028 t_2opt 0.00024 moves_nn 24.0 moves_rand 107.3 budget 1.00 restarts 1063 sa_moves 2.09e+07 ga_gens 24862 ma_offspring 352180 2opt_random gap 5.85 sd 2.57 t 0.0010
+cost ch150     t_nn 0.000021 t_chr 0.046 t_2opt 0.00046 moves_nn 20.1 moves_rand 159.4 budget 1.50 restarts 569 sa_moves 2.84e+07 ga_gens 26714 ma_offspring 405038 2opt_random gap 9.62 sd 3.47 t 0.0035
+cost a280      t_nn 0.000044 t_chr 0.241 t_2opt 0.00255 moves_nn 32.4 moves_rand 305.7 budget 2.80 restarts 370 sa_moves 5.15e+07 ga_gens 30228 ma_offspring 524158 2opt_random gap 11.74 sd 2.56 t 0.0232
+cost pcb442    t_nn 0.000103 t_chr 1.103 t_2opt 0.01063 moves_nn 55.7 moves_rand 507.5 budget 4.42 restarts 432 sa_moves 9.3e+07 ga_gens 32367 ma_offspring 541287 2opt_random gap 10.57 sd 1.22 t 0.0952
+cost rat783    t_nn 0.000342 t_chr 5.653 t_2opt 0.06685 moves_nn 112.9 moves_rand 941.9 budget 7.83 restarts 121 sa_moves 1.56e+08 ga_gens 33357 ma_offspring 429750 2opt_random gap 11.99 sd 0.84 t 0.5564
+cost pr1002    t_nn 0.000519 t_chr 12.557 t_2opt 0.17273 moves_nn 176.6 moves_rand 1283.8 budget 10.02 restarts 63 sa_moves 2.19e+08 ga_gens 34843 ma_offspring 550460 2opt_random gap 9.60 sd 0.55 t 1.2368
+tune ga  {"init": "random"}                         a280  13.71 pcb442  14.31 mean  14.01
+tune ga  {"p_cross": 0.6}                           a280   5.39 pcb442   6.28 mean   5.84
+tune ga  {"p_mut": 0.1, "pop_size": 100}            a280   5.08 pcb442   6.35 mean   5.72
+tune ga  {"p_mut": 0.1, "pop_size": 200}            a280   5.62 pcb442   6.51 mean   6.07
+tune ga  {"p_mut": 0.1, "pop_size": 50}             a280   4.83 pcb442   6.27 mean   5.55
+tune ga  {"p_mut": 0.3, "pop_size": 100}            a280   4.74 pcb442   5.55 mean   5.15
+tune ga  {"p_mut": 0.3, "pop_size": 200}            a280   4.05 pcb442   5.72 mean   4.88
+tune ga  {"p_mut": 0.3, "pop_size": 50}             a280   4.54 pcb442   6.79 mean   5.66
+tune ga  {"p_mut": 0.6, "pop_size": 100}            a280   6.66 pcb442  10.12 mean   8.39
+tune ga  {"p_mut": 0.6, "pop_size": 200}            a280   9.50 pcb442  13.00 mean  11.25
+tune ga  {"p_mut": 0.6, "pop_size": 50}             a280   3.79 pcb442   5.91 mean   4.85
+tune ga  {"t_size": 5}                              a280   4.39 pcb442   5.35 mean   4.87
+tune ma  {"k": 20}                                  a280   0.00 pcb442   0.34 mean   0.17
+tune ma  {"k": 5}                                   a280   0.00 pcb442   0.31 mean   0.16
+tune ma  {"p_mut": 0.0, "pop_size": 10}             a280   0.00 pcb442   0.32 mean   0.16
+tune ma  {"p_mut": 0.0, "pop_size": 30}             a280   0.00 pcb442   0.32 mean   0.16
+tune ma  {"p_mut": 0.0, "pop_size": 60}             a280   0.00 pcb442   0.31 mean   0.16
+tune ma  {"p_mut": 0.3, "pop_size": 10}             a280   0.00 pcb442   0.37 mean   0.19
+tune ma  {"p_mut": 0.3, "pop_size": 30}             a280   0.00 pcb442   0.31 mean   0.15
+tune ma  {"p_mut": 0.3, "pop_size": 60}             a280   0.00 pcb442   0.31 mean   0.16
+tune ma  {"p_mut": 1.0, "pop_size": 10}             a280   0.00 pcb442   0.32 mean   0.16
+tune ma  {"p_mut": 1.0, "pop_size": 30}             a280   0.00 pcb442   0.32 mean   0.16
+tune ma  {"p_mut": 1.0, "pop_size": 60}             a280   0.00 pcb442   0.31 mean   0.15
+tune sa  {"k": 20}                                  a280   0.72 pcb442   0.36 mean   0.54
+tune sa  {"k": 5}                                   a280   0.72 pcb442   0.08 mean   0.40
+tune sa  {"tau0": 0.25, "tauf": 0.003}              a280   0.69 pcb442   0.71 mean   0.70
+tune sa  {"tau0": 0.25, "tauf": 0.01}               a280   1.19 pcb442   0.53 mean   0.86
+tune sa  {"tau0": 0.25, "tauf": 0.03}               a280   0.81 pcb442   0.65 mean   0.73
+tune sa  {"tau0": 0.5, "tauf": 0.003}               a280   0.12 pcb442   0.30 mean   0.21
+tune sa  {"tau0": 0.5, "tauf": 0.01}                a280   0.03 pcb442   0.31 mean   0.17
+tune sa  {"tau0": 0.5, "tauf": 0.03}                a280   0.03 pcb442   0.47 mean   0.25
+tune sa  {"tau0": 1.0, "tauf": 0.003}               a280   0.13 pcb442   0.45 mean   0.29
+tune sa  {"tau0": 1.0, "tauf": 0.01}                a280   0.03 pcb442   0.38 mean   0.20
+tune sa  {"tau0": 1.0, "tauf": 0.03}                a280   0.31 pcb442   0.28 mean   0.29
+tune sa  {"tau0": 2.0, "tauf": 0.003}               a280   0.00 pcb442   0.97 mean   0.48
+tune sa  {"tau0": 2.0, "tauf": 0.01}                a280   0.05 pcb442   0.43 mean   0.24
+tune sa  {"tau0": 2.0, "tauf": 0.03}                a280   0.03 pcb442   0.53 mean   0.28
+tune sa  {"use_nbrs": false}                        a280   1.69 pcb442   1.48 mean   1.59
+budget kroA100  rr2opt  scale   0.0156 budget    0.016s gap   0.38 sd  0.04
+budget kroA100  rr2opt  scale   0.0625 budget    0.062s gap   0.37 sd  0.00
+budget kroA100  rr2opt  scale   0.2500 budget    0.250s gap   0.35 sd  0.06
+budget kroA100  rr2opt  scale   1.0000 budget    1.000s gap   0.28 sd  0.13
+budget kroA100  rr2opt  scale   4.0000 budget    4.000s gap   0.14 sd  0.13
+budget kroA100  ga      scale   0.0156 budget    0.016s gap   5.14 sd  1.46
+budget kroA100  ga      scale   0.0625 budget    0.062s gap   2.32 sd  1.16
+budget kroA100  ga      scale   0.2500 budget    0.250s gap   2.20 sd  1.15
+budget kroA100  ga      scale   1.0000 budget    1.000s gap   1.73 sd  1.18
+budget kroA100  ga      scale   4.0000 budget    4.000s gap   1.10 sd  1.08
+budget kroA100  sa      scale   0.0156 budget    0.016s gap   1.42 sd  0.89
+budget kroA100  sa      scale   0.0625 budget    0.062s gap   0.84 sd  0.41
+budget kroA100  sa      scale   0.2500 budget    0.250s gap   0.49 sd  0.19
+budget kroA100  sa      scale   1.0000 budget    1.000s gap   0.40 sd  0.33
+budget kroA100  sa      scale   4.0000 budget    4.000s gap   0.11 sd  0.14
+budget kroA100  ma      scale   0.0156 budget    0.016s gap   0.00 sd  0.00
+budget kroA100  ma      scale   0.0625 budget    0.062s gap   0.00 sd  0.00
+budget kroA100  ma      scale   0.2500 budget    0.250s gap   0.00 sd  0.00
+budget kroA100  ma      scale   1.0000 budget    1.000s gap   0.00 sd  0.00
+budget kroA100  ma      scale   4.0000 budget    4.000s gap   0.00 sd  0.00
+budget pcb442   rr2opt  scale   0.0156 budget    0.069s gap   2.79 sd  0.30
+budget pcb442   rr2opt  scale   0.0625 budget    0.276s gap   2.56 sd  0.20
+budget pcb442   rr2opt  scale   0.2500 budget    1.105s gap   2.21 sd  0.23
+budget pcb442   rr2opt  scale   1.0000 budget    4.420s gap   1.96 sd  0.09
+budget pcb442   rr2opt  scale   4.0000 budget   17.680s gap   1.93 sd  0.00
+budget pcb442   ga      scale   0.0156 budget    0.069s gap  14.62 sd  0.87
+budget pcb442   ga      scale   0.0625 budget    0.276s gap  10.56 sd  0.86
+budget pcb442   ga      scale   0.2500 budget    1.105s gap   6.47 sd  0.94
+budget pcb442   ga      scale   1.0000 budget    4.420s gap   5.59 sd  1.07
+budget pcb442   ga      scale   4.0000 budget   17.680s gap   5.25 sd  1.13
+budget pcb442   sa      scale   0.0156 budget    0.069s gap   1.88 sd  0.42
+budget pcb442   sa      scale   0.0625 budget    0.276s gap   1.14 sd  0.52
+budget pcb442   sa      scale   0.2500 budget    1.105s gap   0.65 sd  0.37
+budget pcb442   sa      scale   1.0000 budget    4.420s gap   0.47 sd  0.27
+budget pcb442   sa      scale   4.0000 budget   17.680s gap   0.29 sd  0.27
+budget pcb442   ma      scale   0.0156 budget    0.069s gap   0.41 sd  0.12
+budget pcb442   ma      scale   0.0625 budget    0.276s gap   0.35 sd  0.09
+budget pcb442   ma      scale   0.2500 budget    1.105s gap   0.33 sd  0.05
+budget pcb442   ma      scale   1.0000 budget    4.420s gap   0.32 sd  0.05
+budget pcb442   ma      scale   4.0000 budget   17.680s gap   0.32 sd  0.05
+budget pr1002   rr2opt  scale   0.0156 budget    0.157s gap   5.23 sd  0.86
+budget pr1002   rr2opt  scale   0.0625 budget    0.626s gap   4.35 sd  0.33
+budget pr1002   rr2opt  scale   0.2500 budget    2.505s gap   3.75 sd  0.45
+budget pr1002   rr2opt  scale   1.0000 budget   10.020s gap   3.24 sd  0.34
+budget pr1002   rr2opt  scale   4.0000 budget   40.080s gap   3.01 sd  0.26
+budget pr1002   ga      scale   0.0156 budget    0.157s gap  21.10 sd  0.45
+budget pr1002   ga      scale   0.0625 budget    0.626s gap  18.92 sd  0.56
+budget pr1002   ga      scale   0.2500 budget    2.505s gap  14.57 sd  0.55
+budget pr1002   ga      scale   1.0000 budget   10.020s gap   9.19 sd  1.08
+budget pr1002   ga      scale   4.0000 budget   40.080s gap   6.97 sd  0.85
+budget pr1002   sa      scale   0.0156 budget    0.157s gap   2.19 sd  0.53
+budget pr1002   sa      scale   0.0625 budget    0.626s gap   1.53 sd  0.24
+budget pr1002   sa      scale   0.2500 budget    2.505s gap   1.21 sd  0.20
+budget pr1002   sa      scale   1.0000 budget   10.020s gap   1.04 sd  0.11
+budget pr1002   sa      scale   4.0000 budget   40.080s gap   0.78 sd  0.21
+budget pr1002   ma      scale   0.0156 budget    0.157s gap   1.46 sd  0.29
+budget pr1002   ma      scale   0.0625 budget    0.626s gap   1.01 sd  0.30
+budget pr1002   ma      scale   0.2500 budget    2.505s gap   0.84 sd  0.33
+budget pr1002   ma      scale   1.0000 budget   10.020s gap   0.59 sd  0.30
+budget pr1002   ma      scale   4.0000 budget   40.080s gap   0.41 sd  0.21
+trace a280    rr2opt  at 0.01 of budget: median gap   4.46
+trace a280    rr2opt  at 0.10 of budget: median gap   2.48
+trace a280    rr2opt  at 0.50 of budget: median gap   2.29
+trace a280    rr2opt  at 1.00 of budget: median gap   2.29
+trace a280    ga      at 0.01 of budget: median gap  13.09
+trace a280    ga      at 0.10 of budget: median gap   6.20
+trace a280    ga      at 0.50 of budget: median gap   5.04
+trace a280    ga      at 1.00 of budget: median gap   5.04
+trace a280    sa      at 0.01 of budget: median gap  22.43
+trace a280    sa      at 0.10 of budget: median gap  12.54
+trace a280    sa      at 0.50 of budget: median gap   0.14
+trace a280    sa      at 1.00 of budget: median gap   0.14
+trace a280    ma      at 0.01 of budget: median gap   0.00
+trace a280    ma      at 0.10 of budget: median gap   0.00
+trace a280    ma      at 0.50 of budget: median gap   0.00
+trace a280    ma      at 1.00 of budget: median gap   0.00
+trace pr1002  rr2opt  at 0.01 of budget: median gap    nan
+trace pr1002  rr2opt  at 0.10 of budget: median gap   4.08
+trace pr1002  rr2opt  at 0.50 of budget: median gap   3.56
+trace pr1002  rr2opt  at 1.00 of budget: median gap   3.45
+trace pr1002  ga      at 0.01 of budget: median gap  21.18
+trace pr1002  ga      at 0.10 of budget: median gap  17.25
+trace pr1002  ga      at 0.50 of budget: median gap  11.34
+trace pr1002  ga      at 1.00 of budget: median gap   8.84
+trace pr1002  sa      at 0.01 of budget: median gap  29.35
+trace pr1002  sa      at 0.10 of budget: median gap  19.37
+trace pr1002  sa      at 0.50 of budget: median gap   1.11
+trace pr1002  sa      at 1.00 of budget: median gap   0.94
+trace pr1002  ma      at 0.01 of budget: median gap   1.68
+trace pr1002  ma      at 0.10 of budget: median gap   0.95
+trace pr1002  ma      at 0.50 of budget: median gap   0.62
+trace pr1002  ma      at 1.00 of budget: median gap   0.50
+sens kroA100  tau0  0.03 alpha 0.800 gap   5.95 sd  2.63 time 0.0003s
+sens kroA100  tau0  0.03 alpha 0.900 gap   5.95 sd  2.63 time 0.0005s
+sens kroA100  tau0  0.03 alpha 0.950 gap   5.95 sd  2.63 time 0.0010s
+sens kroA100  tau0  0.03 alpha 0.980 gap   5.87 sd  2.57 time 0.0025s
+sens kroA100  tau0  0.03 alpha 0.990 gap   5.83 sd  2.51 time 0.0051s
+sens kroA100  tau0  0.03 alpha 0.995 gap   5.40 sd  2.34 time 0.0101s
+sens kroA100  tau0  0.03 alpha 0.999 gap   4.60 sd  2.03 time 0.0504s
+sens kroA100  tau0  0.10 alpha 0.800 gap   5.63 sd  3.09 time 0.0005s
+sens kroA100  tau0  0.10 alpha 0.900 gap   4.34 sd  2.06 time 0.0010s
+sens kroA100  tau0  0.10 alpha 0.950 gap   4.11 sd  2.44 time 0.0021s
+sens kroA100  tau0  0.10 alpha 0.980 gap   3.10 sd  1.21 time 0.0052s
+sens kroA100  tau0  0.10 alpha 0.990 gap   2.81 sd  1.58 time 0.0106s
+sens kroA100  tau0  0.10 alpha 0.995 gap   2.78 sd  1.33 time 0.0212s
+sens kroA100  tau0  0.10 alpha 0.999 gap   1.95 sd  1.29 time 0.1056s
+sens kroA100  tau0  0.30 alpha 0.800 gap   2.99 sd  1.71 time 0.0008s
+sens kroA100  tau0  0.30 alpha 0.900 gap   2.82 sd  1.28 time 0.0015s
+sens kroA100  tau0  0.30 alpha 0.950 gap   2.02 sd  1.24 time 0.0031s
+sens kroA100  tau0  0.30 alpha 0.980 gap   1.16 sd  0.92 time 0.0079s
+sens kroA100  tau0  0.30 alpha 0.990 gap   0.88 sd  0.75 time 0.0157s
+sens kroA100  tau0  0.30 alpha 0.995 gap   0.71 sd  0.68 time 0.0315s
+sens kroA100  tau0  0.30 alpha 0.999 gap   0.24 sd  0.24 time 0.1574s
+sens kroA100  tau0  1.00 alpha 0.800 gap   2.55 sd  1.38 time 0.0010s
+sens kroA100  tau0  1.00 alpha 0.900 gap   1.71 sd  0.87 time 0.0022s
+sens kroA100  tau0  1.00 alpha 0.950 gap   1.52 sd  0.71 time 0.0044s
+sens kroA100  tau0  1.00 alpha 0.980 gap   0.80 sd  0.49 time 0.0111s
+sens kroA100  tau0  1.00 alpha 0.990 gap   0.75 sd  0.70 time 0.0222s
+sens kroA100  tau0  1.00 alpha 0.995 gap   0.91 sd  0.34 time 0.0444s
+sens kroA100  tau0  1.00 alpha 0.999 gap   0.35 sd  0.30 time 0.2224s
+sens kroA100  tau0  3.00 alpha 0.800 gap   3.29 sd  1.66 time 0.0014s
+sens kroA100  tau0  3.00 alpha 0.900 gap   1.48 sd  0.95 time 0.0029s
+sens kroA100  tau0  3.00 alpha 0.950 gap   1.25 sd  1.04 time 0.0059s
+sens kroA100  tau0  3.00 alpha 0.980 gap   0.81 sd  0.37 time 0.0148s
+sens kroA100  tau0  3.00 alpha 0.990 gap   0.87 sd  0.70 time 0.0295s
+sens kroA100  tau0  3.00 alpha 0.995 gap   0.59 sd  0.35 time 0.0591s
+sens kroA100  tau0  3.00 alpha 0.999 gap   0.21 sd  0.24 time 0.2959s
+sens kroA100  tau0 10.00 alpha 0.800 gap   3.79 sd  1.28 time 0.0017s
+sens kroA100  tau0 10.00 alpha 0.900 gap   1.71 sd  1.44 time 0.0037s
+sens kroA100  tau0 10.00 alpha 0.950 gap   1.30 sd  0.76 time 0.0075s
+sens kroA100  tau0 10.00 alpha 0.980 gap   1.01 sd  0.60 time 0.0189s
+sens kroA100  tau0 10.00 alpha 0.990 gap   0.60 sd  0.30 time 0.0380s
+sens kroA100  tau0 10.00 alpha 0.995 gap   0.37 sd  0.31 time 0.0758s
+sens kroA100  tau0 10.00 alpha 0.999 gap   0.35 sd  0.26 time 0.3801s
+sens pcb442   tau0  0.03 alpha 0.800 gap   5.38 sd  1.18 time 0.0010s
+sens pcb442   tau0  0.03 alpha 0.900 gap   4.76 sd  0.92 time 0.0022s
+sens pcb442   tau0  0.03 alpha 0.950 gap   4.59 sd  0.95 time 0.0043s
+sens pcb442   tau0  0.03 alpha 0.980 gap   4.55 sd  0.99 time 0.0107s
+sens pcb442   tau0  0.03 alpha 0.990 gap   4.46 sd  1.00 time 0.0215s
+sens pcb442   tau0  0.03 alpha 0.995 gap   4.46 sd  0.98 time 0.0431s
+sens pcb442   tau0  0.03 alpha 0.999 gap   4.27 sd  0.93 time 0.2156s
+sens pcb442   tau0  0.10 alpha 0.800 gap   5.02 sd  1.11 time 0.0022s
+sens pcb442   tau0  0.10 alpha 0.900 gap   4.74 sd  0.98 time 0.0044s
+sens pcb442   tau0  0.10 alpha 0.950 gap   4.43 sd  0.89 time 0.0089s
+sens pcb442   tau0  0.10 alpha 0.980 gap   4.01 sd  0.65 time 0.0227s
+sens pcb442   tau0  0.10 alpha 0.990 gap   3.65 sd  0.71 time 0.0457s
+sens pcb442   tau0  0.10 alpha 0.995 gap   3.40 sd  0.72 time 0.0918s
+sens pcb442   tau0  0.10 alpha 0.999 gap   2.41 sd  0.44 time 0.4610s
+sens pcb442   tau0  0.30 alpha 0.800 gap   4.77 sd  0.91 time 0.0033s
+sens pcb442   tau0  0.30 alpha 0.900 gap   3.62 sd  0.97 time 0.0068s
+sens pcb442   tau0  0.30 alpha 0.950 gap   3.20 sd  0.81 time 0.0137s
+sens pcb442   tau0  0.30 alpha 0.980 gap   2.25 sd  0.72 time 0.0346s
+sens pcb442   tau0  0.30 alpha 0.990 gap   1.94 sd  0.76 time 0.0688s
+sens pcb442   tau0  0.30 alpha 0.995 gap   1.54 sd  0.69 time 0.1383s
+sens pcb442   tau0  0.30 alpha 0.999 gap   0.96 sd  0.39 time 0.6935s
+sens pcb442   tau0  1.00 alpha 0.800 gap   5.67 sd  1.56 time 0.0047s
+sens pcb442   tau0  1.00 alpha 0.900 gap   4.28 sd  0.91 time 0.0098s
+sens pcb442   tau0  1.00 alpha 0.950 gap   3.09 sd  0.88 time 0.0200s
+sens pcb442   tau0  1.00 alpha 0.980 gap   1.93 sd  0.45 time 0.0504s
+sens pcb442   tau0  1.00 alpha 0.990 gap   1.54 sd  0.35 time 0.1011s
+sens pcb442   tau0  1.00 alpha 0.995 gap   1.58 sd  0.48 time 0.2020s
+sens pcb442   tau0  1.00 alpha 0.999 gap   0.79 sd  0.36 time 1.0186s
+sens pcb442   tau0  3.00 alpha 0.800 gap   5.50 sd  1.02 time 0.0070s
+sens pcb442   tau0  3.00 alpha 0.900 gap   4.40 sd  1.45 time 0.0145s
+sens pcb442   tau0  3.00 alpha 0.950 gap   2.53 sd  0.67 time 0.0293s
+sens pcb442   tau0  3.00 alpha 0.980 gap   2.04 sd  0.54 time 0.0742s
+sens pcb442   tau0  3.00 alpha 0.990 gap   1.59 sd  0.59 time 0.1479s
+sens pcb442   tau0  3.00 alpha 0.995 gap   1.10 sd  0.29 time 0.2956s
+sens pcb442   tau0  3.00 alpha 0.999 gap   0.87 sd  0.32 time 1.4944s
+sens pcb442   tau0 10.00 alpha 0.800 gap   6.11 sd  1.37 time 0.0098s
+sens pcb442   tau0 10.00 alpha 0.900 gap   3.86 sd  1.06 time 0.0206s
+sens pcb442   tau0 10.00 alpha 0.950 gap   3.01 sd  1.05 time 0.0421s
+sens pcb442   tau0 10.00 alpha 0.980 gap   1.81 sd  0.48 time 0.1066s
+sens pcb442   tau0 10.00 alpha 0.990 gap   1.81 sd  0.79 time 0.2129s
+sens pcb442   tau0 10.00 alpha 0.995 gap   1.31 sd  0.30 time 0.4242s
+sens pcb442   tau0 10.00 alpha 0.999 gap   0.89 sd  0.39 time 2.1114s
+tours ch150 Nearest neighbor: 7129 gap 9.21
+tours ch150 Christofides: 7182 gap 10.02
+tours ch150 2-opt from NN: 6606 gap 1.19
+tours ch150 Simulated annealing: 6532 gap 0.06

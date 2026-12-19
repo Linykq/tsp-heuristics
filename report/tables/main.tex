@@ -1,0 +1,18 @@
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{Single pass} & Hill climbing & \multicolumn{4}{c}{Anytime, 10\,ms per city} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-6}\cmidrule(lr){7-10}
+Instance & $n$ & Optimum & NN & Christofides & 2-opt & RR 2-opt & GA & SA & MA \\
+\midrule
+\texttt{eil51} & 51 & 426 & 20.70 {\scriptsize(4.99)} & 8.45 & 2.54 {\scriptsize(1.19)} & 0.38 {\scriptsize(0.23)} & 1.29 {\scriptsize(0.77)} & 0.12 {\scriptsize(0.12)} & \textbf{0.00} {\scriptsize(0.00)}$^{*}$ \\
+\texttt{berlin52} & 52 & 7{,}542 & 20.83 {\scriptsize(7.87)} & 13.50 & 3.87 {\scriptsize(1.79)} & \textbf{0.00} {\scriptsize(0.00)} & 1.69 {\scriptsize(1.65)} & \textbf{0.00} {\scriptsize(0.00)} & \textbf{0.00} {\scriptsize(0.00)} \\
+\texttt{kroA100} & 100 & 21{,}282 & 27.07 {\scriptsize(4.44)} & 9.45 & 2.82 {\scriptsize(1.71)} & 0.28 {\scriptsize(0.13)} & 1.73 {\scriptsize(1.18)} & 0.24 {\scriptsize(0.23)} & \textbf{0.00} {\scriptsize(0.00)}$^{*}$ \\
+\texttt{ch150} & 150 & 6{,}528 & 15.79 {\scriptsize(4.72)} & 10.02 & 2.54 {\scriptsize(1.49)} & 0.64 {\scriptsize(0.00)} & 2.16 {\scriptsize(0.64)} & 0.41 {\scriptsize(0.14)} & \textbf{0.00} {\scriptsize(0.00)}$^{*}$ \\
+\texttt{a280} & 280 & 2{,}579 & 22.51 {\scriptsize(2.55)} & 13.38 & 5.97 {\scriptsize(0.90)} & 2.29 {\scriptsize(0.00)} & 4.87 {\scriptsize(0.73)} & 0.30 {\scriptsize(0.43)} & \textbf{0.00} {\scriptsize(0.00)}$^{*}$ \\
+\texttt{pcb442} & 442 & 50{,}778 & 23.21 {\scriptsize(2.69)} & 8.04 & 4.03 {\scriptsize(0.84)} & 1.93 {\scriptsize(0.00)} & 5.59 {\scriptsize(1.07)} & 0.42 {\scriptsize(0.21)} & \textbf{0.32} {\scriptsize(0.05)} \\
+\texttt{rat783} & 783 & 8{,}806 & 26.71 {\scriptsize(3.21)} & 14.29 & 5.48 {\scriptsize(0.36)} & 3.99 {\scriptsize(0.20)} & 7.65 {\scriptsize(0.60)} & 0.94 {\scriptsize(0.29)} & \textbf{0.57} {\scriptsize(0.15)}$^{*}$ \\
+\texttt{pr1002} & 1002 & 259{,}045 & 28.95 {\scriptsize(2.47)} & 10.56 & 5.02 {\scriptsize(0.98)} & 3.24 {\scriptsize(0.34)} & 8.90 {\scriptsize(1.03)} & 0.91 {\scriptsize(0.20)} & \textbf{0.59} {\scriptsize(0.30)}$^{*}$ \\
+\midrule
+Mean & & & 23.22 & 10.96 & 4.03 & 1.59 & 4.23 & 0.42 & 0.19 \\
+\bottomrule
+\end{tabular}

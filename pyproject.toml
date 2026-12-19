@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tsp-heuristics"
+version = "1.0.0"
+description = "Constructive, approximation and local search methods for the TSP (CSCI 4511 final project)"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "numba", "networkx", "matplotlib"]
+
+[tool.setuptools]
+packages = ["tsp"]
